@@ -2178,6 +2178,21 @@
       ],
       "path": "workbooks/1796026998041_심윤서 보카(쓰방혼합).html",
       "date": "2026. 11. 30."
+    },
+    {
+      "title": "보카(쓰방혼합)",
+      "category": "어휘",
+      "schools": [],
+      "grades": [],
+      "targetStudents": [
+        {
+          "name": "채원우",
+          "school": "오션초등학교",
+          "grade": "초등학생"
+        }
+      ],
+      "path": "workbooks/1796364297745_보카(쓰방혼합).html",
+      "date": "2026. 12. 4."
     }
   ],
   "submitCounts": {
