@@ -2199,6 +2199,21 @@
       ],
       "path": "workbooks/1796364297745_보카(쓰방혼합).html",
       "date": "2026. 12. 4."
+    },
+    {
+      "title": "A리스트VOCA",
+      "category": "어휘",
+      "schools": [],
+      "grades": [],
+      "targetStudents": [
+        {
+          "name": "이도윤",
+          "school": "명호초등학교",
+          "grade": "초등학생"
+        }
+      ],
+      "path": "workbooks/1797656461150_A리스트VOCA_중학고난도_단어시험.html",
+      "date": "2026. 12. 19."
     }
   ],
   "submitCounts": {
