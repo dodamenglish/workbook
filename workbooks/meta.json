@@ -2214,6 +2214,26 @@
       ],
       "path": "workbooks/1797656461150_A리스트VOCA_중학고난도_단어시험.html",
       "date": "2026. 12. 19."
+    },
+    {
+      "title": "중등 고난도 VOCA 단어테스트(1-30회)",
+      "category": "클리닉",
+      "schools": [],
+      "grades": [],
+      "targetStudents": [
+        {
+          "name": "김석연",
+          "school": "명호초등학교",
+          "grade": "초등학생"
+        },
+        {
+          "name": "김석주",
+          "school": "명호초등학교",
+          "grade": "초등학생"
+        }
+      ],
+      "path": "workbooks/1798179669520_중등고난도VOCA_단어테스트_1-30회.html",
+      "date": "2026. 12. 25."
     }
   ],
   "submitCounts": {
