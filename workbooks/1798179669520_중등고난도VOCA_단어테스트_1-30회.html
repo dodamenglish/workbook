@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>중등 고난도 VOCA · 단어 테스트 (1~30회)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1c2230; --muted:#6b7280; --line:#e6e8ee; --paper:#fbfbfd; --card:#ffffff;
+    --k2e:#0d9488; --k2e-soft:#e6f6f4;   /* 한→영 : teal */
+    --e2k:#7c3aed; --e2k-soft:#f1ecfe;   /* 영→한 : purple */
+    --ok:#16a34a; --ok-soft:#e8f7ee; --no:#e11d48; --no-soft:#fdecef;
+    --shadow:0 1px 2px rgba(20,25,40,.04), 0 8px 24px rgba(20,25,40,.06);
+  }
+  *{box-sizing:border-box} html,body{margin:0}
+  body{
+    font-family:"Noto Sans KR",system-ui,-apple-system,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1200px 600px at 100% -10%, #eef2ff 0%, transparent 55%),
+      radial-gradient(900px 500px at -10% 0%, #e9fbf7 0%, transparent 50%),
+      var(--paper);
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:900px;margin:0 auto;padding:28px 18px 96px}
+
+  /* ---------- header ---------- */
+  .eyebrow{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0 0 6px}
+  h1{font-family:"Black Han Sans",sans-serif;font-weight:400;font-size:clamp(26px,6vw,40px);letter-spacing:-.01em;margin:0;line-height:1.1}
+  h1 .num{color:var(--k2e)}
+  .sub{color:var(--muted);font-size:14px;margin-top:8px}
+  .sub b{color:var(--ink)}
+
+  .meta{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-top:18px;padding:14px 16px;
+    background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;font-weight:700;color:var(--muted)}
+  .field label span{font-weight:400}
+  .field input{font:inherit;font-weight:600;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;min-width:160px}
+  .field input:focus-visible{outline:2px solid var(--k2e);outline-offset:1px}
+  .scoreboard{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .sbday{font-size:12px;font-weight:700;color:var(--muted);align-self:center;margin-right:2px}
+  .pill{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:74px;padding:8px 12px;
+    border-radius:12px;border:1px solid var(--line);background:#fff;line-height:1.15}
+  .pill b{font-size:20px}.pill span{font-size:11px;color:var(--muted);font-weight:600}
+  .pill.k2e b{color:var(--k2e)}.pill.e2k b{color:var(--e2k)}
+
+  /* ---------- day selector (50일 그리드) ---------- */
+  .dayhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 8px;flex-wrap:wrap}
+  .dayhead h2{margin:0;font-size:14px;font-weight:700;letter-spacing:.1em;color:var(--muted)}
+  .dayhead .hint{font-size:12px;color:#9aa0ad}
+  .dayselect{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;
+    background:#eceef3;padding:8px;border-radius:14px;margin:0 0 16px}
+  @media (max-width:820px){.dayselect{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .dayselect button{border:1px solid transparent;background:#fff;font:inherit;font-weight:700;font-size:13px;
+    padding:9px 0;border-radius:9px;cursor:pointer;color:var(--muted);transition:.12s;position:relative}
+  .dayselect button:hover{color:var(--ink)}
+  .dayselect button[aria-selected="true"]{background:var(--ink);color:#fff;box-shadow:var(--shadow)}
+  .dayselect button.done::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:4px;
+    width:14px;height:3px;border-radius:2px;background:var(--ok)}
+  .dayselect button[aria-selected="true"].done::after{background:#7ee2a8}
+  .dayselect button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+  /* ---------- mode tabs ---------- */
+  .tabs{display:flex;gap:6px;margin:0 0 -1px;position:relative;z-index:2}
+  .tab{appearance:none;border:1px solid var(--line);border-bottom:none;background:#f4f5f8;color:var(--muted);
+    font:inherit;font-weight:700;padding:12px 18px;border-radius:12px 12px 0 0;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s}
+  .tab .dot{width:9px;height:9px;border-radius:50%}
+  .tab[data-mode="k2e"] .dot{background:var(--k2e)} .tab[data-mode="e2k"] .dot{background:var(--e2k)}
+  .tab small{font-weight:600;color:#9aa0ad;font-size:12px}
+  .tab[aria-selected="true"]{background:#fff;color:var(--ink)}
+  .tab[data-mode="k2e"][aria-selected="true"]{box-shadow:inset 0 3px 0 var(--k2e)}
+  .tab[data-mode="e2k"][aria-selected="true"]{box-shadow:inset 0 3px 0 var(--e2k)}
+  .tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  @media (max-width:560px){.tab{padding:10px 12px}.tab small{display:none}}
+
+  .panel{background:#fff;border:1px solid var(--line);border-radius:0 14px 14px 14px;box-shadow:var(--shadow);padding:16px 14px;position:relative;z-index:1}
+  .panel-hint{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);padding:2px 4px 14px;border-bottom:1px dashed var(--line);margin-bottom:8px;flex-wrap:wrap}
+  .panel-hint .tag{font-weight:700;font-size:12px;padding:3px 9px;border-radius:999px;color:#fff}
+  .panel.mode-k2e .tag{background:var(--k2e)} .panel.mode-e2k .tag{background:var(--e2k)}
+
+  /* ---------- rows ---------- */
+  ol.list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:8px 18px}
+  @media (max-width:700px){ol.list{grid-template-columns:1fr}}
+  .panel.mode-k2e ol.list{grid-template-columns:1fr}   /* 뜻이 길어서 1열 */
+  .row{display:grid;grid-template-columns:26px 1fr;gap:10px;align-items:start;padding:8px 6px;border-radius:10px}
+  .row .no{font-weight:700;color:#aeb4bf;font-size:13px;text-align:right;padding-top:9px}
+  .qa{min-width:0}
+  .q{font-weight:600;font-size:15px;word-break:keep-all}
+  .q .en{font-weight:700;letter-spacing:.01em}
+  .q .mno{font-style:normal;color:#b7bcc6;font-weight:700;margin-left:7px}
+  .pos{font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:#aeb4bf;border-radius:5px;padding:1px 5px;margin-right:3px;position:relative;top:-1px}
+  .ans{margin-top:5px;display:flex;align-items:center;gap:6px}
+  .ans input{font:inherit;width:100%;padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  .panel.mode-k2e .ans input{max-width:340px}
+  .panel.mode-k2e .ans input:focus-visible{outline:2px solid var(--k2e);outline-offset:1px}
+  .panel.mode-e2k .ans input:focus-visible{outline:2px solid var(--e2k);outline-offset:1px}
+  .row.correct{background:var(--ok-soft)} .row.wrong{background:var(--no-soft)}
+  .row.correct input{border-color:#bfe6cd} .row.wrong input{border-color:#f3c2cc}
+  .mark{font-weight:800;font-size:15px;flex:0 0 auto}
+  .row.correct .mark{color:var(--ok)} .row.wrong .mark{color:var(--no)}
+  .sol{font-size:12.5px;color:var(--muted);margin-top:3px;display:none;word-break:keep-all}
+  .row.graded .sol{display:block} .sol b{color:var(--ink);font-weight:700}
+  .toggle{font-size:11px;font-weight:700;border:1px solid var(--line);background:#fff;border-radius:7px;padding:3px 7px;cursor:pointer;color:var(--muted);white-space:nowrap}
+  .toggle:hover{color:var(--ink)} .row:not(.graded) .toggle{display:none}
+
+  /* ---------- bars & buttons ---------- */
+  .bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+  button.btn{font:inherit;font-weight:700;border:none;border-radius:11px;padding:11px 18px;cursor:pointer;transition:.15s;box-shadow:var(--shadow)}
+  .btn.grade{background:var(--ink);color:#fff} .btn.grade:hover{transform:translateY(-1px)}
+  .btn.reset{background:#fff;color:var(--muted);border:1px solid var(--line);box-shadow:none}
+  .btn.retry{background:#fff;color:var(--no);border:1px solid #f3c2cc;box-shadow:none}
+  .btn.submit{background:linear-gradient(135deg,var(--k2e),var(--e2k));color:#fff}
+  .btn.submit:hover{transform:translateY(-1px)}
+  .bar .spacer{flex:1}.barnote{font-size:12px;color:var(--muted)}
+
+  /* ---------- modal ---------- */
+  .backdrop{position:fixed;inset:0;background:rgba(20,25,40,.45);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+  .backdrop.show{display:flex}
+  .modal{width:min(560px,100%);background:#fff;border-radius:18px;box-shadow:0 24px 60px rgba(20,25,40,.28);overflow:hidden;max-height:90vh;display:flex;flex-direction:column}
+  .modal-head{padding:20px 22px 6px}.modal-head h2{margin:0;font-size:20px}.modal-head p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .modal-body{padding:8px 22px 4px;overflow:auto}
+  .scoreline{display:flex;gap:10px;margin:12px 0}
+  .scoreline .box{flex:1;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+  .scoreline .box b{font-size:26px;display:block}
+  .scoreline .k2e b{color:var(--k2e)}.scoreline .e2k b{color:var(--e2k)}.scoreline .tot b{color:var(--ink)}
+  .scoreline small{font-size:11px;color:var(--muted);font-weight:600}
+  .wronglist{font-size:13px;margin:6px 0 14px}.wronglist h4{margin:12px 0 6px;font-size:13px}
+  .chip{display:inline-block;background:var(--no-soft);color:var(--no);border:1px solid #f3c2cc;border-radius:999px;padding:2px 9px;margin:2px 4px 2px 0;font-size:12px;font-weight:600}
+ .nflag{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:700;
+    padding:7px 14px;border-radius:999px;margin:2px 0 6px}
+  .nflag .dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+  .nflag.ok{background:var(--ok-soft);color:#166534}
+  .nflag.wait{background:#fff7e8;color:#b07d18}
+  .nflag.err{background:var(--no-soft);color:var(--no)}
+  .nflag.off{display:none}
+  .status{font-size:13px;padding:10px 12px;border-radius:10px;margin:4px 0 6px;display:none}
+  .status.info{display:block;background:#eef2ff;color:#3730a3}
+  .status.good{display:block;background:var(--ok-soft);color:#166534}
+  .status.err{display:block;background:var(--no-soft);color:#9f1239}
+  .modal-foot{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 20px;border-top:1px solid var(--line)}
+  .modal-foot .btn{box-shadow:none}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.primary{background:var(--ink);color:#fff}
+  @media print{
+    body{background:#fff}
+    .dayselect,.dayhead,.bar,.scoreboard,.backdrop,.tabs{display:none!important}
+    .panel{box-shadow:none;border-radius:12px;border:none}
+    .panel.mode-k2e ol.list{grid-template-columns:1fr 1fr}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">중2 ~ 고1 수준</p>
+    <h1>중등 고난도 VOCA <span class="num">단어 테스트</span></h1>
+    <p class="sub">1~30회 &nbsp;|&nbsp; 회마다 25단어 (총 750단어) &nbsp;|&nbsp; 아래에서 <b>회차</b>를 고르고 <b>한 → 영</b> / <b>영 → 한</b> 탭으로 풀어요.</p>
+
+    <div class="meta">
+      <div class="field">
+        <label for="student">이름</label>
+        <input id="student" type="text" placeholder="이름을 입력하세요" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="clazz">반 / 번호 <span>(선택)</span></label>
+        <input id="clazz" type="text" placeholder="예: 중2 A반" autocomplete="off">
+      </div>
+      <div class="scoreboard">
+        <span class="sbday" id="sbDay">01회</span>
+        <div class="pill k2e"><b id="sb-k2e">–</b><span>한→영</span></div>
+        <div class="pill e2k"><b id="sb-e2k">–</b><span>영→한</span></div>
+        <div class="pill"><b id="sb-tot">–</b><span>합계</span></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="dayhead">
+    <h2>회차 선택</h2>
+    <span class="hint">채점을 마친 회차에는 초록 표시가 생겨요</span>
+  </div>
+  <div class="dayselect" role="tablist" aria-label="회차 선택" id="daySelect"></div>
+  <div id="days"></div>
+
+  <div class="bar" style="border:none;margin-top:20px">
+    <button class="btn submit" id="submitBtn">결과 보기 / 저장</button>
+    <span class="barnote">현재 보고 있는 <b id="submitDayLabel">01회</b>를 채점한 뒤 눌러 주세요.</span>
+  </div>
+</div>
+
+<!-- ===== 결과 모달 ===== -->
+<div class="backdrop" id="backdrop">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <div class="modal-head">
+      <h2 id="mTitle">테스트 결과</h2>
+      <p id="mWho"></p>
+    </div>
+    <div class="modal-body">
+      <div class="scoreline">
+        <div class="box k2e"><b id="r-k2e">0</b><small>한 → 영</small></div>
+        <div class="box e2k"><b id="r-e2k">0</b><small>영 → 한</small></div>
+        <div class="box tot"><b id="r-tot">0/40</b><small>합계</small></div>
+      </div>
+      <div id="nflag" class="nflag off"><span class="dot"></span><span id="nmsg"></span></div>
+      <div class="wronglist" id="wrongWrap"></div>
+      <div class="status" id="status"></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="copyBtn">결과 복사</button>
+      <button class="btn ghost" id="downloadBtn">JSON 저장</button>
+      <button class="btn ghost" id="resendBtn" hidden>선생님께 다시 전송</button>
+      <span style="flex:1"></span>
+      <button class="btn primary" id="closeBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- 단어 데이터 (중등 고난도 VOCA · 교재 단어장과 같은 순서 · 1~30회 · 750단어) ---------------- */
+const DAYS = [
+  {id:1, label:"01회", words:[
+    ["unpack", "[동] (짐을) 풀다"],
+    ["get rid of", "[숙어] ~을 제거하다[없애다], ~을 처리하다"],
+    ["complicated", "[형] 복잡한"],
+    ["so far", "[숙어] 지금까지, 이 시점까지"],
+    ["version", "[명] (변형된) 판, 버전"],
+    ["celebrity", "[명] 유명 인사, (유명) 연예인"],
+    ["volume", "[명] 1. 음량, 볼륨 2. 양, 용량 ((of))"],
+    ["complaint", "[명] 불평, 항의"],
+    ["thrilling", "[형] 아주 신나는, 흥분되는"],
+    ["decorate", "[동] 꾸미다, 장식하다"],
+    ["pose", "[동] 포즈[자세]를 취하다 ((for)) [명] (그림·사진 촬영 등을 위한) 포즈, 자세"],
+    ["as soon as", "[숙어] ~하자마자, ~하는 대로 곧"],
+    ["snore", "[동] 코를 골다 [명] 코 고는 소리"],
+    ["solid", "[형] 단단한, 고체의 [명] 고체"],
+    ["permission", "[명] 허락, 허가, 승인"],
+    ["criminal", "[형] 범죄의 [명] 범죄자, 범인"],
+    ["geography", "[명] 지리, 지리학"],
+    ["scenery", "[명] (멋진) 경치, 풍경"],
+    ["imaginary", "[형] 상상에만 존재하는, 가상의"],
+    ["expression", "[명] 표현, 표정"],
+    ["automatic", "[형] 자동의"],
+    ["vaccine", "[명] (예방) 백신"],
+    ["in silence", "[숙어] 조용히, 말 없이"],
+    ["lightning", "[명] 번개, 벼락 [형] 아주 빠른, 번개 같은"],
+    ["media", "[명] (대중) 매체"]
+  ]},
+  {id:2, label:"02회", words:[
+    ["drip", "[동] 뚝뚝 떨어지다"],
+    ["touched", "[형] 감동한, 감동받은 ((by))"],
+    ["glow", "[동] (은은한 빛을 내며) 빛나다, 타다 [명] (은은한) 불, 불빛"],
+    ["cruel", "[형] 잔혹한"],
+    ["freezing", "[형] 몹시 추운"],
+    ["nor", "[접] ~도 또한 아닌"],
+    ["latest", "[형] (보통 the ~) 최신의, 가장 최근의"],
+    ["look back on", "[숙어] ~을 되돌아보다, 회상하다"],
+    ["opposite", "[형] 정반대의, 맞은편의"],
+    ["keep ~ in mind", "[숙어] (~을) 명심하다, 잊지 않고 기억하다"],
+    ["as long as", "[숙어] ~하기만 하면, ~하는 한"],
+    ["mechanic", "[명] 기계공, 정비사"],
+    ["bandage", "[명] 붕대 [동] 붕대를 감다"],
+    ["guilty", "[형] 1. 유죄의 ((of)) 2. 죄책감을 느끼는"],
+    ["murder", "[명] 살인 [동] 살인하다, 살해하다"],
+    ["responsibility", "[명] 책임"],
+    ["be surrounded by", "[숙어] ~에 둘러싸이다"],
+    ["weigh", "[동] 무게를 달다, 무게가 ~이다"],
+    ["decoration", "[명] 장식, 장식품"],
+    ["construction", "[명] 건설, 공사"],
+    ["to one's surprise", "[숙어] 놀랍게도, 뜻밖에"],
+    ["marble", "[명] 대리석"],
+    ["income", "[명] 수입, 소득"],
+    ["spending", "[명] 지출"],
+    ["unbelievable", "[형] 믿기 어려운, 믿을 수 없는"]
+  ]},
+  {id:3, label:"03회", words:[
+    ["spot", "[명] 장소, 지점, 점 [동] 발견하다"],
+    ["sort", "[명] 종류 [동] 분류하다"],
+    ["retire", "[동] 은퇴하다, 퇴직하다 ((from/as))"],
+    ["provide", "[동] 제공하다"],
+    ["setting", "[명] 환경, 설정, 배경"],
+    ["chant", "[명] 구호, 노래 [동] 구호를 외치다"],
+    ["put A in danger", "[숙어] A를 위험에 빠뜨리다"],
+    ["surgery", "[명] 수술 ((on))"],
+    ["harmful", "[형] 해로운"],
+    ["paragraph", "[명] 단락, 절"],
+    ["mixture", "[명] 혼합, 혼합물"],
+    ["thread", "[명] 실"],
+    ["curve", "[명] 곡선, 커브"],
+    ["waterproof", "[형] 방수의"],
+    ["laundry", "[명] 세탁, 세탁물"],
+    ["brilliant", "[형] 1. 훌륭한, 멋진; 뛰어난 2. 아주 밝은, 눈부신"],
+    ["sweep", "[동] 쓸다, 휩쓸다"],
+    ["historical", "[형] 역사의, 역사와 관련된"],
+    ["stand out", "[숙어] 눈에 띄다, 두드러지다, 돋보이다"],
+    ["shot", "[명] 1. 주사 (한 대) 2. (총기의) 발사 3. (농구 등에서) 슛"],
+    ["repeatedly", "[부] 반복적으로"],
+    ["location", "[명] 장소, 위치"],
+    ["bomb", "[명] 폭탄 [동] 폭탄으로 공격하다, 폭격하다"],
+    ["impressed", "[형] 감동받은"],
+    ["weed", "[명] 잡초 [동] 잡초를 뽑다"]
+  ]},
+  {id:4, label:"04회", words:[
+    ["take away", "[숙어] ~을 가져가다[데려가다], ~을 없애다, ~을 빼앗다"],
+    ["litter", "[명] 쓰레기 [동] (쓰레기를) 버리다"],
+    ["basement", "[명] 지하실"],
+    ["silence", "[명] 1. 고요, 정적, 적막 ((of)) 2. 침묵"],
+    ["be located in", "[숙어] ~에 위치해 있다"],
+    ["sparkle", "[동] 1. 반짝이다 2. 생기가 넘치다 ((with)) [명] 반짝거림, 광채"],
+    ["export", "[동] 수출하다 [명] 수출, 수출품 ((to))"],
+    ["unnecessary", "[형] 불필요한"],
+    ["trap", "[동] 1. 가두다 2. 덫을 놓다 [명] 덫; 함정"],
+    ["import", "[동] 수입하다 [명] 수입, 수입품 ((from))"],
+    ["overweight", "[형] 과체중의 [명] 과체중"],
+    ["unfamiliar", "[형] 낯선"],
+    ["electronic", "[형] 전자의"],
+    ["make sure", "[숙어] 반드시 ~하도록 하다"],
+    ["unfortunately", "[부] 불행히도"],
+    ["awful", "[형] 끔찍한"],
+    ["pale", "[형] 1. (얼굴이) 창백한 2. (색이) 옅은, 연한"],
+    ["document", "[명] 문서, 서류"],
+    ["run into", "[숙어] ~와 우연히 마주치다, ~와 충돌하다[부딪치다]"],
+    ["religious", "[형] 1. 종교의 2. 신앙심이 깊은"],
+    ["take part in", "[숙어] ~에 참가하다, 참여하다"],
+    ["starve", "[동] 굶다, 굶어 죽다"],
+    ["fold", "[동] 접다"],
+    ["career", "[명] 경력, 직업"],
+    ["divorce", "[명] 이혼 [동] 이혼하다"]
+  ]},
+  {id:5, label:"05회", words:[
+    ["description", "[명] 설명, 묘사"],
+    ["weapon", "[명] 무기, 병기"],
+    ["knowledge", "[명] 지식"],
+    ["fiction", "[명] 1. 소설 2. 허구, 꾸며낸 이야기"],
+    ["on one's own", "[숙어] 혼자서, 혼자 힘으로"],
+    ["frame", "[명] 틀, 뼈대, 액자"],
+    ["make up with", "[숙어] ~와 화해하다"],
+    ["historic", "[형] 역사적으로 중요한, 역사에 남을 만한, 역사적인"],
+    ["magnet", "[명] 자석"],
+    ["sting", "[동] 쏘다, 찌르다"],
+    ["nightmare", "[명] 1. 악몽 2. 악몽 (같은 일), 끔찍한 일"],
+    ["holy", "[형] 신성한, 성스러운"],
+    ["fame", "[명] 명성, 명망"],
+    ["counselor", "[명] 상담사"],
+    ["greedy", "[형] 욕심 많은"],
+    ["bead", "[명] 구슬, 방울"],
+    ["disadvantage", "[명] 불리한 점, 단점"],
+    ["energetic", "[형] 활동적인, 원기 왕성한"],
+    ["spell", "[명] 주문, 마법 ((on)) [동] 철자를 말하다"],
+    ["bloom", "[동] 꽃이 피다, 꽃을 피우다 [명] 꽃"],
+    ["show off", "[숙어] (~을) 자랑하다, 으스대다, 과시하다"],
+    ["upward", "[부] 위쪽으로 [형] 위를 향한; (양·가격이) 상승하는"],
+    ["can tell", "[숙어] 구별하다, 알 수 있다"],
+    ["survey", "[명] 설문 조사 [동] 설문 조사하다"],
+    ["rubber", "[명] 고무"]
+  ]},
+  {id:6, label:"06회", words:[
+    ["be scheduled to", "[숙어] ~할 예정이다"],
+    ["all of a sudden", "[숙어] 갑자기"],
+    ["rudely", "[부] 무례하게"],
+    ["on the other hand", "[숙어] 한편, 반면에"],
+    ["vacuum", "[명] 진공, 진공청소기"],
+    ["liquid", "[형] 액체의, 액상의 [명] 액체"],
+    ["bunch", "[명] 다발, 송이, 묶음 ((of))"],
+    ["wag", "[동] (꼬리를) 흔들다"],
+    ["screw", "[명] 나사"],
+    ["rob", "[동] (돈·재산을) 강탈하다, 강도질을 하다"],
+    ["take after", "[숙어] ~을 닮다"],
+    ["electric", "[형] 전기의, 전기를 이용하는"],
+    ["environmental", "[형] 환경의, 환경적인"],
+    ["protein", "[명] 단백질"],
+    ["obey", "[동] 1. 복종[순종]하다 2. (명령·법 등을) 따르다, 지키다"],
+    ["boredom", "[명] 지루함"],
+    ["at the latest", "[숙어] (아무리) 늦어도"],
+    ["disaster", "[명] 재해, 대참사; 재앙"],
+    ["convenient", "[형] 편리한"],
+    ["license", "[명] 면허증"],
+    ["impressive", "[형] 인상적인, 감동적인"],
+    ["not only A but also B", "[숙어] A뿐만 아니라 B도"],
+    ["bless", "[동] (신의) 가호[축복]를 빌다"],
+    ["rival", "[명] 경쟁자, 경쟁 상대"],
+    ["wipe", "[동] 닦다"]
+  ]},
+  {id:7, label:"07회", words:[
+    ["detail", "[명] 세부 사항, 세부 정보"],
+    ["fake", "[형] 가짜의, 모조의 [명] 모조품"],
+    ["sneeze", "[동] 재채기하다 [명] 재채기"],
+    ["mess", "[명] 엉망 [동] 엉망으로 만들다"],
+    ["be known as", "[숙어] ~로 알려져 있다"],
+    ["vet", "[명] 수의사"],
+    ["fee", "[명] 수수료, 요금"],
+    ["whether", "[접] ~인지 아닌지"],
+    ["therefore", "[부] 그러므로, 따라서, 그 결과"],
+    ["paste", "[동] (풀로) 붙이다 [명] 반죽, 풀"],
+    ["polar", "[형] 북극[남극]의, 극지의"],
+    ["rescue", "[동] 구하다, 구조[구출]하다 [명] 구조, 구출"],
+    ["weep", "[동] 울다, 슬퍼하다"],
+    ["knight", "[명] (중세의) 기사"],
+    ["composer", "[명] 작곡가"],
+    ["knot", "[명] 매듭"],
+    ["summary", "[명] 요약, 개요 ((of)) [형] 요약한, 간략한"],
+    ["weird", "[형] 기이한, 기묘한, 기괴한"],
+    ["ashamed", "[형] 부끄러운, 창피한 ((of))"],
+    ["submarine", "[명] 잠수함"],
+    ["absence", "[명] 결석, 부재"],
+    ["make use of", "[숙어] ~을 활용하다[이용하다]"],
+    ["talk to oneself", "[숙어] 혼잣말을 하다"],
+    ["charm", "[명] 매력 [동] 매혹하다"],
+    ["rusty", "[형] 녹슨"]
+  ]},
+  {id:8, label:"08회", words:[
+    ["editor", "[명] 편집자, 편집장"],
+    ["priest", "[명] 사제, 신부, 성직자"],
+    ["dough", "[명] 밀가루 반죽"],
+    ["major", "[형] 주요한"],
+    ["research", "[명] 연구 [동] 연구하다"],
+    ["be[get] used to V-ing", "[숙어] ~에 익숙하다[익숙해지다]"],
+    ["addition", "[명] 추가, 덧셈"],
+    ["edit", "[동] 1. 수정하다, 교정하다 2. 편집하다"],
+    ["pardon", "[동] 용서하다 [명] 용서"],
+    ["forecast", "[명] 예보, 예측 [동] 예보하다, 예측하다"],
+    ["jail", "[명] 감옥, 구치소 [동] [주로 수동태로] 투옥하다, 수감하다 ((for))"],
+    ["versus", "[전] (경기 등에서) ~대(對), ~에 대하여"],
+    ["besides", "[부] 게다가 [전] ~ 외에도"],
+    ["alien", "[명] 외계인; 외국인 [형] 생경한, 이질적인; 외계의"],
+    ["creation", "[명] 1. 창조, 창작 2. 창조물, 창작품"],
+    ["take a risk", "[숙어] 위험을 감수하다, 모험을 하다"],
+    ["fluently", "[부] 유창하게"],
+    ["predict", "[동] 예측하다, 예견하다"],
+    ["unusual", "[형] 보통이 아닌, 특이한"],
+    ["apology", "[명] 사과"],
+    ["bud", "[명] 봉오리, 싹, 눈"],
+    ["glory", "[명] 1. 영광, 영예 2. (하느님에 대한) 찬양, 영광 ((to))"],
+    ["leather", "[명] 가죽"],
+    ["go around", "[숙어] ~ 주위를 돌다, (여기저기) 돌아다니다, (병·소문 등이) 돌다"],
+    ["knit", "[동] 뜨개질하다, 짜다"]
+  ]},
+  {id:9, label:"09회", words:[
+    ["illegal", "[형] 불법의, 불법적인"],
+    ["unrealistic", "[형] 비현실적인"],
+    ["dealer", "[명] 거래상, 중개인"],
+    ["border", "[명] 1. 국경, 경계선 2. 가장자리, 테두리 [동] (국경·경계를) 접하다"],
+    ["hire", "[동] 고용하다"],
+    ["fountain", "[명] 1. 분수 2. 원천, 샘 ((of))"],
+    ["opportunity", "[명] 기회"],
+    ["material", "[명] 재료, 자료, 물질"],
+    ["delay", "[동] 미루다, 지연시키다 [명] 지연"],
+    ["string", "[명] 1. 끈, 줄 2. 연속, 일련 ((of)) 3. (악기의) 현[줄]"],
+    ["squeeze", "[동] 1. 짜다, 짜내다 2. 꽉 쥐다[잡다]"],
+    ["container", "[명] 용기, 그릇"],
+    ["be known for", "[숙어] ~로 (잘) 알려져 있다, ~로 유명하다"],
+    ["maximum", "[형] 최대의, 최고의 [명] 최대, 최대량[수]"],
+    ["tidy", "[형] 깔끔한, 단정한"],
+    ["chemical", "[형] 화학의, 화학적인 [명] 화학 물질"],
+    ["infection", "[명] 전염, 감염"],
+    ["device", "[명] (특별히 고안된) 장치, 기구, 기기"],
+    ["multiply", "[동] 1. 크게 증가하다[시키다] 2. 곱하다 ((by))"],
+    ["diplomat", "[명] 외교관"],
+    ["range", "[명] 1. (같은 종류의) 다양성 2. 범위, 폭 [동] (범위가) ~에서 … 사이이다"],
+    ["shameful", "[형] 수치스러운, 창피한, 부끄러운"],
+    ["resident", "[명] (특정 지역) 거주자, 주민 ((of)) [형] 거주하는"],
+    ["tide", "[명] 조수, 조류"],
+    ["frequent", "[형] 자주 일어나는, 빈번한"]
+  ]},
+  {id:10, label:"10회", words:[
+    ["merchant", "[명] 상인, 무역상"],
+    ["monument", "[명] 기념비, 기념물"],
+    ["ancestor", "[명] 조상"],
+    ["logical", "[형] 1. 논리적인 2. 타당한, 사리에 맞는"],
+    ["wage", "[명] (보통 주 단위로 받는) 임금, 급료"],
+    ["burst", "[동] 터지다, 터뜨리다, 폭발하다 [명] 폭발"],
+    ["deposit", "[명] 보증금, 착수금 [동] (돈을) 맡기다, 예금하다 ((in/with))"],
+    ["quote", "[동] (남의 말·글 등을) 인용하다 [명] 인용구[문]"],
+    ["existence", "[명] 존재, 실재"],
+    ["settler", "[명] 정착민"],
+    ["bar", "[동] 1. 빗장을 지르다 2. 막다, 금지하다 [명] 막대기 (모양의 것), 빗장"],
+    ["swear", "[동] 1. 맹세하다 ((to)) 2. 욕을 하다 ((at))"],
+    ["be under threat", "[숙어] 위협을 받고 있다, 위험에 처해 있다"],
+    ["confusion", "[명] 혼동, 당황"],
+    ["threat", "[명] 1. 위협, 협박 ((against/from)) 2. 위협적인 존재 ((to))"],
+    ["expense", "[명] 비용"],
+    ["bundle", "[명] 다발, 묶음"],
+    ["fate", "[명] 운명(특히 좋지 않은 일), 숙명"],
+    ["peak", "[명] 1. 절정, 정점 2. (산의) 꼭대기 [동] 절정에 달하다"],
+    ["caution", "[명] 1. 조심, 신중 2. 주의, 경고 [동] 주의[경고]를 주다 ((against/about))"],
+    ["quarrel", "[명] 다툼 [동] 다투다"],
+    ["sculpt", "[동] 조각하다 ((out of))"],
+    ["permit", "[동] 허락하다, 허가하다 ((to)) [명] 허가(증)"],
+    ["splendid", "[형] 훌륭한"],
+    ["up to date", "[숙어] 현대식의, 최신(식)의"]
+  ]},
+  {id:11, label:"11회", words:[
+    ["superstition", "[명] 미신"],
+    ["unreasonable", "[형] 비합리적인"],
+    ["memorable", "[형] 기억할 만한, 인상적인"],
+    ["tribe", "[명] 종족, 부족"],
+    ["load", "[명] 짐 [동] 짐을 싣다"],
+    ["poverty", "[명] 빈곤, 가난"],
+    ["atmosphere", "[명] 1. 대기, 공기 2. 분위기"],
+    ["immigrate", "[동] (다른 나라로) 이주해오다, 이민을 오다 ((to/from))"],
+    ["neutral", "[형] 중립의, 중립적인"],
+    ["resources", "[명] 자원"],
+    ["companion", "[명] 동반자, 동행, 친구"],
+    ["imaginative", "[형] 상상력이 풍부한"],
+    ["subscribe", "[동] (신문 등을) 구독하다, (유료 채널 등에) 가입하다 ((to))"],
+    ["security", "[명] 1. 보안, 경비 2. (미래를 위한) 보장, 보증"],
+    ["era", "[명] (다른 시대들과 구별되는) 시대 ((of))"],
+    ["meditate", "[동] 명상하다, 묵상하다 ((on/upon))"],
+    ["split", "[동] 1. 나누다, 쪼개다; 나뉘다, 분열되다 ((into)) 2. 찢어지다"],
+    ["erupt", "[동] 1. (화산이) 분출하다, 폭발하다 2. (갑자기) 분출되다"],
+    ["conclusion", "[명] 결론"],
+    ["proof", "[명] 증거, 증명"],
+    ["terrify", "[동] 겁주다, 무섭게 하다"],
+    ["slight", "[형] 약간의, 조금의"],
+    ["mass", "[명] 1. 덩어리 2. 다수, 다량 ((of)) [형] 대량의, 대규모의; 대중의"],
+    ["vivid", "[형] 생생한, 선명한"],
+    ["contestant", "[명] (대회) 참가자"]
+  ]},
+  {id:12, label:"12회", words:[
+    ["vehicle", "[명] 차량, 탈것"],
+    ["wicked", "[형] 1. 사악한 2. 짓궂은, 장난기 있는"],
+    ["treatment", "[명] 1. 치료 2. 대우, 취급"],
+    ["vertical", "[형] 수직의, 세로의"],
+    ["transform", "[동] 1. 완전히 바꾸다[탈바꿈시키다] 2. 변신하다 ((into))"],
+    ["sensitive", "[형] 예민한, 민감한, 세심한 ((about/to))"],
+    ["give off", "[숙어] (냄새·열·빛 등을) 내뿜다, 발산하다"],
+    ["loyal", "[형] 충실한, 충성스러운 ((to))"],
+    ["shelter", "[명] 보호소, 대피처"],
+    ["destiny", "[명] 운명, 운명의 힘"],
+    ["spare", "[형] 1. 남는, 쓰지 않는, 예비의 2. 여가의 [동] 할애하다, 내주다"],
+    ["psychology", "[명] 심리학"],
+    ["gravity", "[명] 중력, 지구 인력"],
+    ["contrast", "[명] 대조, 대비 ((between/to/with)) [동] 대조하다; 대조를 이루다 ((with))"],
+    ["journal", "[명] 1. 잡지, 학술지 2. 일기, 일지"],
+    ["biography", "[명] 전기(사람의 일생을 쓴 글)"],
+    ["rotate", "[동] 1. 회전하다; (천체가) 자전하다 2. (일을) 교대로 하다"],
+    ["relief", "[명] 1. 안도, 안심 2. (통증·증상의) 완화, 경감"],
+    ["pave", "[동] (길·도로 등을) 포장하다 ((with))"],
+    ["polish", "[동] (윤이 나도록) 닦다, 광을 내다 [명] 광택(제)"],
+    ["remains", "[명] 1. 남은 것, 나머지 2. 유물, 유적, 잔해 ((of))"],
+    ["take over", "[숙어] ~을 인계받다, ~을 인수하다"],
+    ["seldom", "[부] 거의 ~않다"],
+    ["threaten", "[동] 위협하다"],
+    ["flexible", "[형] 1. 융통성 있는, 탄력적인 2. 잘 구부러지는"]
+  ]},
+  {id:13, label:"13회", words:[
+    ["sacrifice", "[동] 희생하다, 희생시키다 ((for)) [명] 희생, 제물"],
+    ["index", "[명] 색인, 찾아보기"],
+    ["settle down", "[숙어] 1. (한 곳에 자리 잡고) 정착하다 2. 진정되다; 진정시키다"],
+    ["distinguish", "[동] 1. 구별하다 ((between A and B)) 2. 특징 짓다, 차이를 나타내다 ((A from B))"],
+    ["mechanical", "[형] 1. 기계의, 기계와 관련된 2. 기계로 작동되는"],
+    ["mammal", "[명] 포유동물"],
+    ["in contrast to", "[숙어] ~와는 대조적으로, ~에 비해"],
+    ["addicted", "[형] (약물 등에) 중독된, 푹 빠져 있는 ((to))"],
+    ["ambassador", "[명] 1. 대사 ((to)) 2. 사절, 대표"],
+    ["hybrid", "[명] 1. (동식물의) 잡종, 교배종 ((of)) 2. 혼합물, 혼성체"],
+    ["tame", "[동] 길들이다 [형] 길들여진"],
+    ["require", "[동] 요구하다, 필요로 하다"],
+    ["be composed of", "[숙어] ~으로 구성되다"],
+    ["equip", "[동] 장비를 갖추다 ((with))"],
+    ["critical", "[형] 1. 비판적인 2. 중대한 3. 위태로운, 위독한"],
+    ["moss", "[명] 이끼"],
+    ["barrier", "[명] 장벽, 장애물"],
+    ["stiff", "[형] 1. 뻣뻣한, 딱딱한 2. (근육이) 뻐근한"],
+    ["restore", "[동] 1. (질서·건강 등을) 회복시키다 2. (건물 등을) 복구하다, 복원하다"],
+    ["effective", "[형] 효과적인"],
+    ["hasty", "[형] 성급한"],
+    ["official", "[형] 공식적인, 공무상의"],
+    ["penalty", "[명] 처벌, 형벌, 벌금 ((for))"],
+    ["entirely", "[부] 전적으로, 완전히"],
+    ["scatter", "[동] 흩뿌리다"]
+  ]},
+  {id:14, label:"14회", words:[
+    ["technique", "[명] 1. 기법 ((for)) 2. 기술"],
+    ["fade", "[동] 바래다, 희미해지다, 서서히 사라지다"],
+    ["academic", "[형] 학업의, 학문적인"],
+    ["tragic", "[형] 비극적인, 비극의"],
+    ["symptom", "[명] 1. 증상 2. (불길한) 징후, 조짐 ((of))"],
+    ["embarrass", "[동] 당황시키다"],
+    ["carry out", "[숙어] ~을 수행하다, ~을 이행하다"],
+    ["outline", "[명] 개요, 윤곽"],
+    ["discourage", "[동] 단념시키다, 낙담시키다"],
+    ["facility", "[명] 시설, 설비"],
+    ["county", "[명] 군(郡), 자치주"],
+    ["comparison", "[명] 비교"],
+    ["dynamic", "[형] 역동적인; 정력적인, 활발한"],
+    ["identify", "[동] 1. (신원 등을) 확인하다, 알아보다 ((as)) 2. 찾다, 발견하다"],
+    ["steep", "[형] 1. 가파른, 비탈진 2. 급격한"],
+    ["punctual", "[형] 시간을 엄수하는"],
+    ["necessity", "[명] 필요성, 필수품"],
+    ["tense", "[형] 1. 긴장한, 긴장된 2. (줄 등이) 팽팽하게 당겨진"],
+    ["antique", "[형] (가구 등이) 골동품인, 고미술의 [명] 골동품, 고미술품"],
+    ["carve", "[동] 1. (~에) 새기다 ((into)), 깎아서 만들다 ((out of/from)) 2. (글씨를) 새기다"],
+    ["secure", "[형] 1. 안전한, 위험 없는 2. 안정된, 확실한"],
+    ["species", "[명] (동물·식물의) 종(種)"],
+    ["defense", "[명] 1. 방어, 수비 2. 방어 시설 ((against))"],
+    ["evidence", "[명] 증거, 증거물 ((for))"],
+    ["priceless", "[형] 값을 매길 수 없는, 매우 소중한"]
+  ]},
+  {id:15, label:"15회", words:[
+    ["incredible", "[형] 믿을 수 없는, 믿기 힘든, 놀라운"],
+    ["occasional", "[형] 때때로의, 가끔씩의"],
+    ["mount", "[동] 1. 증가하다 2. (계단 등을) 오르다 [명] 산"],
+    ["trial", "[명] 1. 재판 2. 시도, 실험"],
+    ["cooperate", "[동] 협력하다, 협동하다 ((with))"],
+    ["foundation", "[명] 토대, 기초"],
+    ["make up for", "[숙어] (손실 등을) 메우다, 보충하다, 만회하다"],
+    ["install", "[동] 1. (장비 등을) 설치하다 2. (프로그램을) 설치하다, 깔다"],
+    ["dairy", "[형] 유제품의, 낙농(업)의"],
+    ["reference", "[명] 참고, 언급"],
+    ["invest", "[동] 투자하다"],
+    ["temporary", "[형] 일시적인, 임시의"],
+    ["fabric", "[명] 직물, 천"],
+    ["snap", "[동] 1. 딱 (하고) 부러지다; 딱 소리를 내다 2. (찰칵 하고) 사진을 찍다 [명] 스냅 사진"],
+    ["virtual", "[형] 1. (컴퓨터를 이용한) 가상의 2. 사실상의, 거의 ~와 다름없는"],
+    ["adjust", "[동] 1. 조정하다, 조절하다 2. 적응하다 ((to))"],
+    ["rank", "[명] 지위, 등급, 계급 [동] (순위를) 차지하다"],
+    ["sensible", "[형] 분별 있는, 현명한"],
+    ["creep", "[동] 기어가다, 살금살금 움직이다"],
+    ["thus", "[부] 따라서"],
+    ["combination", "[명] 결합, 조합"],
+    ["harsh", "[형] 1. 혹독한 2. 가혹한, 냉혹한"],
+    ["certificate", "[명] 1. 증서, 증명서 2. 수료증, 자격증"],
+    ["ban", "[동] 금지하다 ((from)) [명] 금지(법) ((on))"],
+    ["confess", "[동] 1. (죄·잘못을) 자백하다 ((to)) 2. 고백하다, 인정하다"]
+  ]},
+  {id:16, label:"16회", words:[
+    ["intonation", "[명] 억양"],
+    ["hollow", "[형] 속이 빈"],
+    ["break out", "[숙어] (전쟁·화재·전염병 등이) 발발하다, 발생하다"],
+    ["literature", "[명] 문학"],
+    ["throughout", "[전] 1. ~의 도처에 2. ~ 동안 쭉, 내내"],
+    ["dynasty", "[명] 왕조, 왕가"],
+    ["be[get] involved in", "[숙어] ~에 연루되다[관련되다], ~에 개입하다"],
+    ["lyric", "[명] (-s) 노래 가사 ((for/to)) [형] 서정(시)의, 서정적인"],
+    ["await", "[동] 기다리다, 대기하다"],
+    ["publication", "[명] 출판, 출판물"],
+    ["miserable", "[형] 비참한"],
+    ["postpone", "[동] 미루다, 연기하다"],
+    ["ingredient", "[명] 1. (요리 등의) 재료, 성분 2. 구성 요소"],
+    ["qualify", "[동] 1. 자격을 주다; 자격이 있다 ((for)) 2. 자격(증)을 얻다 ((as))"],
+    ["worship", "[동] 예배하다, 숭배하다 [명] 예배, 숭배"],
+    ["incident", "[명] (범죄 등의) 사건, 일"],
+    ["cast", "[동] 1. 배역을 정하다, 캐스팅하다 2. 던지다 [명] (영화 등의) 출연자들, 배역"],
+    ["instinct", "[명] 1. 본능 2. 직감"],
+    ["imitate", "[동] 1. 모방하다 2. 흉내 내다"],
+    ["conference", "[명] 회의, 회담"],
+    ["truthfulness", "[명] 진실성, 진정성"],
+    ["random", "[형] 무작위의, 닥치는 대로 하는"],
+    ["democracy", "[명] 민주주의; 민주(주의) 국가"],
+    ["rotten", "[형] 썩은, 부패한"],
+    ["massive", "[형] 거대한"]
+  ]},
+  {id:17, label:"17회", words:[
+    ["relieve", "[동] 1. (고통 등을) 없애 주다, 덜다 2. 안도하게 하다 3. (심각성을) 줄이다"],
+    ["immigration", "[명] 1. 이주, 이민 2. 출입국 관리소"],
+    ["region", "[명] 지역, 지방"],
+    ["endangered", "[형] 멸종 위기에 처한"],
+    ["for good", "[숙어] 영영, 영원히"],
+    ["inform", "[동] 알리다"],
+    ["attach", "[동] 붙이다, 부착하다; 첨부하다 ((to))"],
+    ["remarkable", "[형] 놀랄 만한, 주목할 만한, 두드러진"],
+    ["accurate", "[형] 정확한, 틀림없는"],
+    ["somehow", "[부] 왠지, 어쩐지"],
+    ["therapy", "[명] 치료, 요법"],
+    ["crutch", "[명] 목발"],
+    ["complex", "[형] 복잡한 [명] 복합 건물, (건물) 단지"],
+    ["pressure", "[명] 압박, 압력"],
+    ["extinct", "[형] 1. 멸종된, 더 이상 존재하지 않는 2. (화산이) 활동을 멈춘"],
+    ["capture", "[동] 1. 붙잡다, 포획하다 2. 점령하다 3. (마음·관심을) 사로잡다"],
+    ["cautious", "[형] 조심스러운, 신중한 ((about))"],
+    ["as far as", "[숙어] (거리·범위·정도가) ~까지, ~하는 한"],
+    ["preserve", "[동] 1. 보존하다, 보호하다 2. (식품 등을) 저장하다"],
+    ["critic", "[명] 비평가, 평론가"],
+    ["genre", "[명] 장르, 유형"],
+    ["dependent", "[형] 의존하는"],
+    ["twist", "[명] (예상 밖의) 전환, 반전 [동] 1. 구부리다 2. 돌리다, 비틀다"],
+    ["enable", "[동] ~을 할 수 있게 하다, ~을 가능하게 하다 ((to))"],
+    ["agent", "[명] 1. 대리인, 중개상; 에이전트 2. 스파이, 첩보원"]
+  ]},
+  {id:18, label:"18회", words:[
+    ["philosophy", "[명] 철학"],
+    ["republic", "[명] 공화국"],
+    ["scent", "[명] 향기, 냄새"],
+    ["revenge", "[명] 복수"],
+    ["put up with", "[숙어] ~을 참다[참고 견디다]"],
+    ["horizontal", "[형] 수평(선)의, 가로의"],
+    ["response", "[명] 반응, 응답"],
+    ["aside", "[부] 1. (나중에 쓰려고) 따로 2. 한쪽으로"],
+    ["loop", "[명] 고리"],
+    ["reproduce", "[동] 1. 복사하다, 복제하다 2. 번식하다"],
+    ["weaken", "[동] 약화시키다"],
+    ["format", "[명] 구성 방식, 형식"],
+    ["layer", "[명] 층"],
+    ["unfold", "[동] 펼치다"],
+    ["stroke", "[명] 1. 뇌졸중 2. 타격, 일격, 한 번 치기"],
+    ["access", "[명] 접근 [동] 접근하다"],
+    ["keep A from V-ing", "[숙어] A가 ~하는 것을 막다[못하게 하다]"],
+    ["blend", "[동] 섞다, 혼합하다; 섞이다 ((with))"],
+    ["carbon", "[명] 탄소"],
+    ["deserted", "[형] 버려진, 사람이 없는"],
+    ["seal", "[동] 봉하다, 밀폐하다 [명] 봉인, 봉함"],
+    ["vast", "[형] 거대한, 엄청난"],
+    ["infect", "[동] 감염시키다, 병을 옮기다 ((with))"],
+    ["addict", "[명] 중독자"],
+    ["output", "[명] 1. 생산량, 산출량 2. 출력 [동] 출력하다"]
+  ]},
+  {id:19, label:"19회", words:[
+    ["embassy", "[명] 대사관; 대사관저"],
+    ["hatch", "[동] 부화하다"],
+    ["slope", "[명] 경사면, (산)비탈"],
+    ["meadow", "[명] 목초지, 초원"],
+    ["affair", "[명] (관심사가 되는) 일, 문제, 사건"],
+    ["monitor", "[동] 관찰하다, 감시하다"],
+    ["loosen", "[동] 풀다, 느슨하게 하다"],
+    ["outcome", "[명] (어떤 행동·과정의) 결과, 결론 ((of))"],
+    ["conquer", "[동] 1. 정복하다 2. 이기다, 물리치다 3. (곤란 등을) 극복하다"],
+    ["innocent", "[형] 1. 무죄의, 결백한 2. 순결한, 순진한"],
+    ["graceful", "[형] (동작·태도 등이) 우아한, 품위를 지키는"],
+    ["willing", "[형] 기꺼이 하는"],
+    ["at random", "[숙어] 무작위로, 임의로"],
+    ["be short of", "[숙어] ~이 부족하다[모자라다]"],
+    ["analyze", "[동] 분석하다"],
+    ["resemble", "[동] 닮다, 비슷하다"],
+    ["impact", "[명] 1. (강력한) 영향 ((on)) 2. 충돌, 충격 [동] 영향을 주다"],
+    ["construct", "[동] 1. 건설하다 2. (이론 등을) 구성하다, 고안해 내다"],
+    ["process", "[명] 과정 [동] 가공하다, 처리하다"],
+    ["humble", "[형] 1. 겸손한 2. (신분 등이) 미천한, 낮은"],
+    ["empire", "[명] 1. 제국 2. 기업 왕국, 거대 기업"],
+    ["smash", "[동] 때려 부수다, 깨뜨리다; 부서지다, 산산조각이 나다 ((into))"],
+    ["myth", "[명] 1. 신화 2. 근거 없는 믿음, 사회적 통념"],
+    ["forbid", "[동] 금하다, 금지하다 ((from))"],
+    ["status", "[명] 1. (법적) 신분 2. (사회적) 지위 3. (진행) 상황"]
+  ]},
+  {id:20, label:"20회", words:[
+    ["at risk of", "[숙어] ~할 위험에 처한"],
+    ["formation", "[명] 형성"],
+    ["measure", "[동] 측정하다, 평가하다 [명] 조치, 측정"],
+    ["settle", "[동] 1. (문제 등을) 해결하다 2. 정착하다 ((in))"],
+    ["summarize", "[동] 요약하다"],
+    ["insult", "[동] 모욕하다 [명] 모욕, 모욕적인 말[행동]"],
+    ["consist of", "[숙어] ~로 이루어지다, ~로 구성되다"],
+    ["brief", "[형] 간결한, 짧은"],
+    ["district", "[명] (특정한 특징이 있는) 지구, 지역, 구역"],
+    ["input", "[명] 1. 조언, 의견 2. 입력, 투입 [동] (컴퓨터에) 입력하다 ((into/to))"],
+    ["nerve", "[명] 1. (몸의) 신경 2. (-s) 긴장, 불안 3. 용기, 배짱"],
+    ["highlight", "[동] 강조하다"],
+    ["witness", "[명] (사건·사고의) 목격자 ((to)) [동] 목격하다"],
+    ["sympathy", "[명] 1. 연민, 동정심 ((for)) 2. 동의[동조], 지지 ((with))"],
+    ["strengthen", "[동] 강화하다"],
+    ["aggressive", "[형] 공격적인"],
+    ["reflect", "[동] 반사하다, 반영하다"],
+    ["passage", "[명] 1. 통로, 복도 2. (책 등의) 구절"],
+    ["launch", "[동] 시작하다, 발사하다"],
+    ["widow", "[명] 남편을 잃은 여자, 과부"],
+    ["artificial", "[형] 1. 인공적인, 인조의 2. 꾸민, 거짓의"],
+    ["enormous", "[형] 거대한, 엄청난"],
+    ["somewhat", "[부] 다소, 약간"],
+    ["boundary", "[명] (한 지역을 다른 지역과 구분하는) 경계(선)"],
+    ["urban", "[형] 도시의, 도회지의"]
+  ]},
+  {id:21, label:"21회", words:[
+    ["observe", "[동] 1. 관찰하다 2. (법 등을) 준수하다"],
+    ["physics", "[명] 물리학"],
+    ["approach", "[동] 접근하다, 다가가다[오다] [명] 접근법 ((to))"],
+    ["respectful", "[형] 정중한, 존경하는"],
+    ["shallow", "[형] 얕은"],
+    ["citizenship", "[명] 시민권"],
+    ["efficient", "[형] 1. 효율적인, 능률적인 ((for)) 2. 유능한"],
+    ["give in to", "[숙어] ~에 굴복하다, 항복하다"],
+    ["practical", "[형] 실용적인, 실질적인"],
+    ["vanish", "[동] (갑자기) 사라지다, 없어지다"],
+    ["satellite", "[명] 1. (행성의) 위성 2. 인공위성"],
+    ["prey", "[명] (사냥 동물의) 먹이, 먹잇감, 사냥감 ((for))"],
+    ["analysis", "[명] 분석"],
+    ["evaluate", "[동] (양·가치 등을) 평가하다, 감정하다"],
+    ["craft", "[명] (수)공예; 공예품 [동] (손으로) 공예품을 만들다"],
+    ["suspect", "[동] 의심하다, 혐의를 두다 ((of)) [명] 용의자"],
+    ["transfer", "[동] 옮기다, 갈아타다"],
+    ["heritage", "[명] (국가·사회의) 유산 ((of))"],
+    ["meanwhile", "[부] 그동안, 그사이에, 한편"],
+    ["absorb", "[동] 흡수하다, 빨아들이다"],
+    ["copyright", "[명] 저작권, 판권"],
+    ["scholarship", "[명] 장학금"],
+    ["spine", "[명] 척추"],
+    ["astronomy", "[명] 천문학"],
+    ["faint", "[형] (빛·소리 등이) 희미한, 약한 [동] 실신하다, 기절하다"]
+  ]},
+  {id:22, label:"22회", words:[
+    ["temper", "[명] 성질, 기분, 화"],
+    ["minor", "[형] 사소한, 작은"],
+    ["interior", "[명] 내부, 실내 [형] 내부의"],
+    ["consult", "[동] (전문가와) 상담하다, 상의하다"],
+    ["portrait", "[명] 초상화 ((of))"],
+    ["marvel", "[명] 경이(로운 것), 놀라운 일"],
+    ["compliment", "[명] 칭찬 [동] 칭찬하다"],
+    ["architect", "[명] 건축가"],
+    ["peer", "[명] 또래, 동료 [동] 응시하다"],
+    ["deceive", "[동] 속이다, 기만하다"],
+    ["spark", "[동] 촉발하다, 유발하다 [명] 불꽃"],
+    ["royalty", "[명] 왕족"],
+    ["account", "[명] 계좌 [동] 설명하다"],
+    ["core", "[명] 핵심, 중심부 [형] 핵심적인, 가장 중요한"],
+    ["nevertheless", "[부] 그럼에도 불구하고, 그렇기는 하지만"],
+    ["legal", "[형] 1. 법률의 2. 합법의, 합법적인"],
+    ["date back to", "[숙어] ~까지 거슬러 올라가다"],
+    ["victim", "[명] 피해자, 희생자"],
+    ["optimist", "[명] 낙관론자, 낙천주의자"],
+    ["joint", "[명] 관절 [형] 공동의"],
+    ["priority", "[명] 우선 사항, 우선적으로 할 것"],
+    ["annual", "[형] 1. 매년의, 연례의 2. 연간의, 한 해의"],
+    ["proceed", "[동] (계속) 진행하다, 나아가다 ((with))"],
+    ["resign", "[동] 사임하다, 사직하다, 물러나다 ((from/as))"],
+    ["passive", "[형] 수동적인"]
+  ]},
+  {id:23, label:"23회", words:[
+    ["compromise", "[명] 타협, 절충 [동] 타협하다, 굽히다 ((on))"],
+    ["conserve", "[동] 1. 보존하다, 보호하다 2. 아끼다, 아껴 쓰다"],
+    ["seize", "[동] 1. 와락 붙잡다, 꽉 움켜잡다 2. 장악하다"],
+    ["authority", "[명] 1. 권한 ((to)) 2. 권위, 권력 3. (법적) 기관, 당국"],
+    ["contemporary", "[형] 현대의, 당대의"],
+    ["sufficient", "[형] 충분한, (~하기에) 족한 ((to/for))"],
+    ["refine", "[동] 1. 정제하다 2. (작은 변화를 주어) 개선하다, 다듬다"],
+    ["assess", "[동] (특성·가치 등을) 재다, 평가하다, 산정하다 ((at))"],
+    ["devise", "[동] 고안하다, 발명하다"],
+    ["overlook", "[동] 간과하다; 눈감아 주다; (경치를) 내려다 보다"],
+    ["considerate", "[형] 사려 깊은, (남을) 배려하는"],
+    ["ethnic", "[형] 인종의, 민족의"],
+    ["inquire", "[동] 문의하다, 알아보다 ((about))"],
+    ["disrupt", "[동] 방해하다, 지장을 주다"],
+    ["whereas", "[접] 반면에"],
+    ["crucial", "[형] 중대한, 결정적인 ((for/to))"],
+    ["scarce", "[형] 희소한, 부족한"],
+    ["distinct", "[형] 1. 뚜렷이 다른[구별되는], 별개의 ((from)) 2. 뚜렷한, 분명한"],
+    ["parallel", "[형] 1. 평행의, 나란한 ((to)) 2. 유사한, 병행하는"],
+    ["relatively", "[부] 비교적, 상대적으로"],
+    ["intimate", "[형] 친밀한, 친한"],
+    ["reputation", "[명] 평판, 명성"],
+    ["perceive", "[동] 지각하다, 인식하다, 감지하다"],
+    ["moderate", "[형] 1. 보통의, 중간의 2. 적당한, 온건한"],
+    ["institute", "[명] (학술·교육 등과 관련된) 기관, 협회, 연구소"]
+  ]},
+  {id:24, label:"24회", words:[
+    ["corrupt", "[형] 1. 부패한, 타락한 2. 손상된, 오류가 생긴 [동] 부패하게 만들다"],
+    ["undergo surgery", "[숙어] 수술을 받다"],
+    ["aspect", "[명] 측면"],
+    ["on the horizon", "[숙어] (어떤 일이) 곧 일어날 듯한"],
+    ["perspective", "[명] 관점, 시각"],
+    ["innovation", "[명] 혁신, 쇄신, 획기적인 것"],
+    ["durable", "[형] 내구성이 있는, 오래가는"],
+    ["essence", "[명] 본질"],
+    ["occupy", "[동] 1. (공간·시간을) 차지하다 2. 점령하다, 점거하다"],
+    ["rational", "[형] 합리적인, 이성적인"],
+    ["sacred", "[형] 성스러운, 종교적인, 신성시되는 ((to))"],
+    ["emphasis", "[명] 강조"],
+    ["likewise", "[부] 마찬가지로"],
+    ["pursue", "[동] 1. 뒤쫓다, 추격하다 2. 추구하다"],
+    ["profound", "[형] 깊은, 심오한"],
+    ["hardship", "[명] 어려움, 고난, 곤란"],
+    ["exceed", "[동] 초과하다, 넘어서다"],
+    ["summit", "[명] 1. (산의) 정상, 꼭대기 ((of)) 2. 정상 회담"],
+    ["negotiate", "[동] 협상하다, 교섭하다 ((with/for/about))"],
+    ["intellectual", "[형] 지적인"],
+    ["inject", "[동] 주사하다, 주입하다 ((into/with))"],
+    ["disguise", "[동] 변장하다, 위장하다 [명] 변장 (도구), 위장"],
+    ["establish", "[동] 1. (국가·학교·기업 등을) 설립하다 2. 수립하다, 확립하다"],
+    ["escalate", "[동] 증가하다, 확대되다"],
+    ["emerge", "[동] 1. (어둠 등에서) 나오다, 모습을 드러내다 2. 드러나다, 알려지다"]
+  ]},
+  {id:25, label:"25회", words:[
+    ["exclude", "[동] 1. 제외하다, 배제하다 2. 쫓아내다, 추방하다 ((from))"],
+    ["imply", "[동] 1. 넌지시 비치다[나타내다] 2. 암시하다, 시사하다"],
+    ["budget", "[명] 예산 [동] 예산을 세우다"],
+    ["prior to", "[숙어] ~에 앞서, ~ 전에"],
+    ["regulate", "[동] 1. (법 등으로) 규제하다, 통제하다 2. 조절하다, 조정하다"],
+    ["generate", "[동] (동력·아이디어 등을) 발생시키다, 만들어 내다"],
+    ["portion", "[명] 부분"],
+    ["vague", "[형] 막연한, 모호한, 희미한"],
+    ["desperate", "[형] 1. 필사적인, 절실한 ((for/to)) 2. 자포자기한, 절망적인"],
+    ["evaporate", "[동] (액체가) 증발하다; 증발시키다"],
+    ["acquire", "[동] 1. 얻다, 획득하다 2. 습득하다, 배우다"],
+    ["dispute", "[명] 분쟁, 논쟁 [동] 분쟁을 벌이다, 논쟁하다 ((with/between))"],
+    ["revise", "[동] 1. 변경하다, 수정하다 2. (책 등을) 개정하다"],
+    ["precise", "[형] 정확한, 명확한, 정밀한"],
+    ["virtue", "[명] 1. 선, 선행 2. 미덕, 덕목, 장점"],
+    ["despair", "[명] 절망, 자포자기 [동] 절망하다, 체념하다"],
+    ["excess", "[명] 초과, 과잉, 과도 [형] 초과한, 과도한"],
+    ["circumstance", "[명] (일·사건 등을 둘러싼) 상황, 정황"],
+    ["insight", "[명] 통찰력 ((into))"],
+    ["thorough", "[형] 철저한, 빈틈없는"],
+    ["revive", "[동] 1. 활기를 되찾다, 회복하다; 회복시키다 2. 부활시키다, 재공연하다"],
+    ["withstand", "[동] 견뎌 내다, 이겨 내다, 버티다"],
+    ["alternative", "[명] 대안, 대체 ((to)) [형] 대신하는, 대체의"],
+    ["civilize", "[동] 문명화하다"],
+    ["phase", "[명] 단계, 국면"]
+  ]},
+  {id:26, label:"26회", words:[
+    ["reform", "[동] 개혁하다, 개선하다 [명] 개혁, 개선"],
+    ["inquiry", "[명] 1. 질문, 문의 ((about)) 2. 조사, 수사"],
+    ["omit", "[동] 생략하다, 빠뜨리다"],
+    ["competent", "[형] 유능한"],
+    ["coordinate", "[동] 1. 조직화하다, 조정하다 2. (옷 등을) 조화시키다; 조화되다 ((with))"],
+    ["dedication", "[명] 헌신"],
+    ["overall", "[형] 전반적인"],
+    ["consequence", "[명] 결과"],
+    ["wreck", "[명] 난파선 [동] 난파시키다, 파괴하다"],
+    ["prior", "[형] 1. 이전의, 사전의 2. (~에) 우선하는 ((to))"],
+    ["conquest", "[명] 정복"],
+    ["opt", "[동] (~하기로) 택하다 ((for/to))"],
+    ["stimulate", "[동] 자극하다; 촉진하다"],
+    ["abstract", "[형] 추상적인, 관념적인"],
+    ["dispose", "[동] 버리다, 없애다, 처리하다 ((of))"],
+    ["approximately", "[부] 대략, ~ 가까이, 약"],
+    ["intercept", "[동] 가로채다"],
+    ["confine", "[동] 제한하다, 가두다"],
+    ["concrete", "[형] 1. 콘크리트로 된 2. 사실에 의거한, 구체적인 [명] 콘크리트"],
+    ["habitat", "[명] 서식지, 거주지"],
+    ["rear", "[명] 뒤쪽 [형] 뒤쪽의 [동] 기르다, 양육하다"],
+    ["accompany", "[동] 1. 동행하다, 동반하다 2. (현상 등이) 동반되다 ((by))"],
+    ["decay", "[동] 썩다, 부패하다 [명] 부식, 부패"],
+    ["emigrate", "[동] (다른 나라로) 이민 가다"],
+    ["contrary", "[형] 반대의, 반대되는 ((to)) [명] (the -) (정)반대"]
+  ]},
+  {id:27, label:"27회", words:[
+    ["relay", "[동] 전달하다"],
+    ["welfare", "[명] 1. 복지, 안녕, 행복 2. 복지 혜택, 보조금"],
+    ["dismiss", "[동] 1. (사람을) 보내다, 해산시키다 2. 해고하다 ((from)) 3. 묵살하다, 기각하다"],
+    ["evolve", "[동] 1. 진화하다; 진화시키다 ((from)) 2. (점진적으로) 발전하다 ((into))"],
+    ["encounter", "[동] 맞닥뜨리다, 마주하다 [명] (뜻밖의) 만남, 조우"],
+    ["decline", "[동] 1. 감소하다, 하락하다 2. (정중히) 거절하다 [명] 감소, 하락"],
+    ["council", "[명] 1. (지방 자치 단체의) 의회 2. 협의회, 자문 위원회"],
+    ["authorities", "[명] 당국"],
+    ["procedure", "[명] 절차, 수순, 방법"],
+    ["imprison", "[동] 투옥하다, 감금하다"],
+    ["distribute", "[동] 1. 나누어 주다, 분배하다 ((to)) 2. (상품을) 유통시키다"],
+    ["paralyze", "[동] 마비시키다"],
+    ["association", "[명] 1. 관련(성) 2. 협회"],
+    ["discipline", "[명] 규율, 훈육 [동] 훈육하다"],
+    ["the latter", "[숙어] 후자"],
+    ["submit", "[동] 1. 제출하다 2. 굴복하다, 복종하다 ((to))"],
+    ["attain", "[동] 달성하다, 획득하다"],
+    ["restrict", "[동] 제한하다, 통제하다 ((to))"],
+    ["reverse", "[동] 뒤집다, 거꾸로 하다 [명] 반대 [형] 반대의, 거꾸로 된"],
+    ["undergo", "[동] (변화·안 좋은 일 등을) 겪다, 경험하다"],
+    ["recruit", "[동] (신입 사원·회원·신병 등을) 모집하다, 뽑다"],
+    ["be engaged in", "[숙어] ~에 관여하다[참여하다]"],
+    ["interfere", "[동] 간섭하다, 개입하다, 참견하다 ((in/with))"],
+    ["convert", "[동] 전환시키다, 개조하다; 전환되다 ((to/into))"],
+    ["fertile", "[형] 1. 비옥한, 기름진 2. (사람·동물이) 새끼를 가질 수 있는, 가임의"]
+  ]},
+  {id:28, label:"28회", words:[
+    ["prejudice", "[명] 편견, 선입관 ((against))"],
+    ["step down from", "[숙어] (요직 등에서) 물러나다, 사임하다"],
+    ["dedicate", "[동] 1. (시간·노력을) 바치다, 헌신하다 2. (책 등을) 헌정하다 ((to))"],
+    ["radical", "[형] 근본적인, 급진적인"],
+    ["violate", "[동] 1. (법 등을) 위반하다, 어기다 2. 침해하다"],
+    ["grant", "[동] 1. (공식적으로) 주다, 수여하다 2. (법적으로) 승인하다"],
+    ["valid", "[형] 1. (법적으로) 유효한 2. (논리적으로) 타당한, 정당한"],
+    ["fragile", "[형] 1. 깨지기[부서지기] 쉬운 2. 취약한, 허술한"],
+    ["illustrate", "[동] 1. 삽화를 넣다 2. (예를 들어) 설명하다"],
+    ["modest", "[형] 1. 겸손한 ((about)) 2. 적당한, 보통의, 수수한"],
+    ["verbal", "[형] 1. 언어의, 말의 2. (글이 아니라) 말로 된, 구두의"],
+    ["vapor", "[명] 증기"],
+    ["gene", "[명] 유전자"],
+    ["substance", "[명] 물질"],
+    ["genuine", "[형] 1. 진짜의, 진품의 2. 진심 어린, 진실된"],
+    ["engage", "[동] 1. (관심을) 끌다 2. 참여하다, 관여하다 ((in))"],
+    ["ultimate", "[형] 1. 궁극적인, 최종의 2. 최대의, 최고의"],
+    ["complement", "[동] 보완하다, 보충하다 [명] 보완물 ((to))"],
+    ["foresee", "[동] 예견하다"],
+    ["justify", "[동] 정당화하다, 옳음을 증명하다"],
+    ["trace", "[동] 추적하다, (추적하여) 찾아내다 [명] 자취, 흔적"],
+    ["utilize", "[동] 활용하다, 이용하다 ((as))"],
+    ["coincide", "[동] 1. 동시에 일어나다 2. 일치하다, 아주 비슷하다 ((with))"],
+    ["delicate", "[형] 1. 연약한, 다치기[부서지기] 쉬운 2. 섬세한 3. 미묘한, 다루기 힘든"],
+    ["commute", "[동] 통근하다 [명] 통근 (거리) ((to/from/between))"]
+  ]},
+  {id:29, label:"29회", words:[
+    ["modify", "[동] (약간) 수정하다, 조정하다, 변경하다"],
+    ["ethic", "[명] 1. (가치 체계로서의) 도덕, 윤리 2. (-s) (행동 규범으로서의) 윤리"],
+    ["external", "[형] 외부의"],
+    ["conduct", "[동] 1. (특정한 활동을) 하다, 수행하다 2. 지휘하다 [명] 행위, 행동"],
+    ["conscience", "[명] 양심"],
+    ["over the counter", "[숙어] 의사의 처방전 없이 (약국에서) 살 수 있는"],
+    ["diminish", "[동] 줄어들다, 약해지다; 줄이다, 감소시키다"],
+    ["ensure", "[동] 반드시 ~하게 하다, 보장하다"],
+    ["candidate", "[명] (선거의) 입후보자, (일자리의) 후보자 ((for))"],
+    ["trait", "[명] (성격, 신체의) 특징, 특성"],
+    ["finance", "[명] 1. 재정, 재무 2. (-s) 자금, 재원"],
+    ["consent", "[동] 동의하다, 허락하다 ((to)) [명] 동의, 승낙"],
+    ["internal", "[형] 1. 내부의 2. 체내의"],
+    ["thrive", "[동] 번창하다, 번영하다; (식물이) 잘 자라다"],
+    ["migration", "[명] (대규모) 이동, 이주"],
+    ["reside", "[동] 거주하다, 살다"],
+    ["descend", "[동] 내려가다, 내려오다"],
+    ["shortage", "[명] 부족, 결핍"],
+    ["supervise", "[동] 감독하다, 관리하다"],
+    ["portray", "[동] 그리다, 묘사하다"],
+    ["permanent", "[형] 영구적인, 영속하는"],
+    ["phenomenon", "[명] 현상"],
+    ["idealize", "[동] 이상화하다"],
+    ["yield", "[동] 1. (수익 등을) 내다, 산출하다 2. 항복[굴복]하다 ((to))"],
+    ["cease", "[동] 중단되다, 그치다; 중단하다"]
+  ]},
+  {id:30, label:"30회", words:[
+    ["convention", "[명] 1. (대규모) 대회, 협의회 2. 관습, 풍습"],
+    ["migrate", "[동] 1. (철새 등이) 이동하다 2. (다른 지역으로) 이주하다 ((to/from))"],
+    ["substitute", "[동] (임시로) 대신 쓰다 [명] 대리(인), 대용품 ((for/with))"],
+    ["collaborate", "[동] 협력하다, 공동으로 작업하다 ((with/on/in))"],
+    ["pursuit", "[명] 추구"],
+    ["resistant", "[형] 저항하는, 저항력이 있는"],
+    ["prohibit", "[동] 1. (법 등으로) 금지하다 2. ~하지 못하게 하다 ((from))"],
+    ["identify A with B", "[숙어] A를 B와 동일시하다"],
+    ["astonish", "[동] 놀라게 하다"],
+    ["conceal", "[동] 숨기다"],
+    ["neglect", "[동] 1. (돌보지 않고) 방치하다 2. 소홀히 하다, 등한시하다"],
+    ["suspend", "[동] 1. (일시) 중단하다 2. 정직시키다, 정학시키다 ((from)) 3. 매달다"],
+    ["eventual", "[형] 궁극적인, 최종적인"],
+    ["compensate", "[동] 보상하다, 보상금을 주다 ((for))"],
+    ["vain", "[형] 헛된, 소용없는"],
+    ["institution", "[명] 기관, 시설, 제도"],
+    ["be descended from", "[숙어] ~의 후손[후예]이다"],
+    ["associate", "[동] 1. 연상하다, 연관 짓다 2. (~와) 어울리다 ((with)) [명] (사업·직장) 동료"],
+    ["evident", "[형] 분명한"],
+    ["cultivate", "[동] 1. (땅을) 경작하다, 일구다 2. (작물을) 재배하다"],
+    ["furthermore", "[부] 더욱이, 게다가, 뿐만 아니라"],
+    ["fulfill", "[동] 1. (의무·약속 등을) 이행하다, 수행하다 2. 달성하다"],
+    ["literal", "[형] 글자 그대로의"],
+    ["eliminate", "[동] 제거하다, 없애다; 제외하다"],
+    ["province", "[명] 1. (행정 단위) 주(州), 성(省), 도(道) 2. (수도 이외의) 지방, 시골"]
+  ]}
+];
+/* words -> 객체화 + 채점용 조각 계산 */
+const squash = s => s.replace(/[\s~.·'’"!?]/g,"");
+/* 괄호·대괄호 밖의 쉼표에서만 뜻을 나눔 */
+function splitTop(s){
+  const out=[]; let d=0, cur="";
+  for(const c of s){
+    if("([".includes(c)) d++; else if(")]".includes(c)) d--;
+    if(d===0 && ",;/".includes(c)){ out.push(cur); cur=""; } else cur+=c;
+  }
+  out.push(cur); return out.map(x=>x.trim()).filter(Boolean);
+}
+/* 뜻 하나 -> 인정 답안들: (보충)은 넣은 답/뺀 답, [대체어]는 앞말 유지/바꾼 답 */
+function variants(g){
+  let m = g.match(/^(.*?)\(([^()]*)\)(.*)$/);
+  if(m) return [...variants(m[1]+m[3]), ...variants(m[1]+m[2]+m[3])];
+  m = g.match(/^(.*?)(\S*)\[([^\[\]]*)\](.*)$/);
+  if(m){
+    const [,a,w,x,b]=m;
+    return [...variants(a+w+b), ...variants(a+x+b), ...variants(a+w.slice(0,Math.max(0,w.length-x.length))+x+b)];
+  }
+  const s = squash(g), t = squash(g.replace(/^~\s*(으로|에게|에서|까지|을|를|에|의|와|과|로|이)?\s*/,""));
+  return [s,t];
+}
+function fragments(ko){
+  const senses = ko.replace(/\(\(.*?\)\)/g," ").replace(/\[(명|동|형|부|전|접|숙어)\]/g,"\u0001").replace(/\d\.\s/g,"\u0001").split("\u0001");
+  return [...new Set(senses.flatMap(splitTop).flatMap(variants))].filter(Boolean);
+}
+DAYS.forEach(d=> d.words = d.words.map((w,i)=>({no:i+1, en:w[0], ko:w[1], frags:fragments(w[1])})));
+const dayById = id => DAYS.find(d=>d.id===id);
+const TOT = id => dayById(id).words.length;
+
+/* ---------------- 노션 DB 전송 (도담한영어교실 공용 엔드포인트) ---------------- */
+const NOTION_URL = "https://dodamenglish.netlify.app/.netlify/functions/notion";
+const WB_NAME    = "중등 고난도 VOCA 단어테스트";
+
+/* 품사 표시를 배지로 */
+function koHTML(ko){ return ko.replace(/\(\((.*?)\)\)/g,'<small style="color:#888">($1)</small>').replace(/\[(명|동|형|부|전|접|대|조|감|숙어|전·접)\]/g,'<i class="pos">$1</i>').replace(/(\d+\.)/g,'<i class="mno">$1</i>'); }
+
+/* 영→한 : 뜻 하나만 맞아도 정답. 어미 차이(~하다/~한/~의/~적인 등)만 허용 */
+const END = /(시키다|스럽다|스러운|하다|되다|하는|되는|적인|적으로|하게|이다|한|된|의|인|함|히)$/;
+const stem = s => s.replace(END,"");
+function checkKo(word, raw){
+  return splitTop(raw||"").flatMap(variants).filter(Boolean).some(ans=> word.frags.some(f=>{
+    if(ans===f) return true;
+    const a = stem(ans), b = stem(f);
+    return a.length>=2 && a===b;
+  }));
+}
+/* 한→영 : 철자 정확일치 (대소문자·띄어쓰기·하이픈 차이 무시, 숙어의 ~·V-ing·one's 표기 차이 허용) */
+function normEn(s){
+  return (s||"").toLowerCase().replace(/[’‘`]/g,"'")
+    .replace(/(\bv\s*-?\s*|~\s*-?\s*|\bdo|-\s*)ing\b/g," V ")
+    .replace(/\b(something|sth)\b|~/g," ").replace(/\b(my|your|his|her|our|their)\b/g,"ones")
+    .replace(/[^a-zV]/g,"");
+}
+function checkEn(word, raw){
+  const ans = normEn(raw); if(!ans) return false;
+  const m = word.en.match(/^(\w+)\[(\w+)\](.*)$/);          /* be[get] ~ : 둘 다 정답 */
+  return (m ? [m[1]+m[3], m[2]+m[3], word.en] : [word.en]).some(x=> normEn(x)===ans);
+}
+
+/* ---------------- 상태 ---------------- */
+const state = {};
+DAYS.forEach(d=> state[d.id] = {k2e:{graded:false,result:{}}, e2k:{graded:false,result:{}}, mode:"k2e"});
+let activeDay = 1;
+
+/* ---------------- 렌더 ---------------- */
+function buildDaySelect(){
+  const el = document.getElementById("daySelect");
+  el.innerHTML = DAYS.map(d=>
+    `<button role="tab" data-day="${d.id}" aria-selected="${d.id===activeDay}">${String(d.id).padStart(2,"0")}</button>`
+  ).join("");
+}
+
+/* DAY 패널은 필요할 때만 생성 (32일 × 40문항 = 1,280행이라 한 번에 만들면 느려짐) */
+const built = new Set();
+function buildDay(dayId){
+  if(built.has(dayId)) return;
+  const d = dayById(dayId), m = state[d.id].mode;
+  const div = document.createElement("div");
+  div.className = "daywrap"; div.dataset.day = dayId; div.hidden = true;
+  div.innerHTML = `
+      <div class="tabs" role="tablist" aria-label="${d.label} 모드">
+        <button class="tab" data-day="${d.id}" data-mode="k2e" role="tab" aria-selected="${m==="k2e"}">
+          <span class="dot"></span> 한 → 영 <small>뜻 보고 영어 쓰기</small></button>
+        <button class="tab" data-day="${d.id}" data-mode="e2k" role="tab" aria-selected="${m==="e2k"}">
+          <span class="dot"></span> 영 → 한 <small>영어 보고 뜻 쓰기</small></button>
+      </div>
+      <section class="panel mode-k2e" data-day="${d.id}" data-mode="k2e" ${m==="k2e"?"":"hidden"}>
+        <div class="panel-hint"><span class="tag">한 → 영</span> <b>${d.label}</b> · 한글 뜻을 보고 알맞은 <b>영어 단어</b>를 쓰세요. (빈칸에 첫 글자 힌트)</div>
+        <ol class="list" id="list-${d.id}-k2e"></ol>
+        <div class="bar">
+          <button class="btn grade" data-day="${d.id}" data-mode="k2e">한→영 채점하기</button>
+          <button class="btn retry" data-day="${d.id}" data-mode="k2e">오답만 다시</button>
+          <button class="btn reset" data-day="${d.id}" data-mode="k2e">전체 다시 풀기</button>
+          <span class="spacer"></span><span class="barnote">Enter 키로 다음 칸 이동</span>
+        </div>
+      </section>
+      <section class="panel mode-e2k" data-day="${d.id}" data-mode="e2k" ${m==="e2k"?"":"hidden"}>
+        <div class="panel-hint"><span class="tag">영 → 한</span> <b>${d.label}</b> · 영어 단어를 보고 <b>한글 뜻</b>을 쓰세요. (핵심 뜻 하나만 써도 정답)</div>
+        <ol class="list" id="list-${d.id}-e2k"></ol>
+        <div class="bar">
+          <button class="btn grade" data-day="${d.id}" data-mode="e2k">영→한 채점하기</button>
+          <button class="btn retry" data-day="${d.id}" data-mode="e2k">오답만 다시</button>
+          <button class="btn reset" data-day="${d.id}" data-mode="e2k">전체 다시 풀기</button>
+          <span class="spacer"></span><span class="barnote">채점 후 <b>✓/✗</b> 버튼으로 직접 수정 가능</span>
+        </div>
+      </section>`;
+  document.getElementById("days").appendChild(div);
+  built.add(dayId);
+  renderList(dayId,"k2e"); renderList(dayId,"e2k");
+}
+
+function renderList(dayId, mode, onlyNos){
+  const day = dayById(dayId);
+  const ol = document.getElementById(`list-${dayId}-${mode}`);
+  ol.innerHTML = "";
+  const words = onlyNos ? day.words.filter(w=>onlyNos.includes(w.no)) : day.words;
+  words.forEach(w=>{
+    const li = document.createElement("li");
+    li.className = "row"; li.dataset.no = w.no; li.dataset.day = dayId; li.dataset.mode = mode;
+    const q = mode==="k2e" ? `<div class="q">${koHTML(w.ko)}</div>` : `<div class="q"><span class="en">${w.en}</span></div>`;
+    const ph = mode==="k2e" ? `첫 글자 ${w.en.split(" ").map(x=>x[0]).join(" · ")}` : "한글 뜻";
+    li.innerHTML = `
+      <div class="no">${w.no}</div>
+      <div class="qa">
+        ${q}
+        <div class="ans">
+          <input type="text" data-input data-day="${dayId}" data-mode="${mode}" data-no="${w.no}"
+                 placeholder="${ph}" autocomplete="off" autocapitalize="off" spellcheck="false">
+          <span class="mark" aria-hidden="true"></span>
+          <button class="toggle" data-toggle data-day="${dayId}" data-mode="${mode}" data-no="${w.no}" title="정답/오답 직접 바꾸기">✓/✗</button>
+        </div>
+        <div class="sol"></div>
+      </div>`;
+    ol.appendChild(li);
+  });
+  const inputs = [...ol.querySelectorAll('input[data-input]')];
+  inputs.forEach((inp,i)=> inp.addEventListener("keydown",e=>{
+    if(e.key==="Enter"){ e.preventDefault(); (inputs[i+1]||inputs[0]).focus(); }
+  }));
+}
+
+/* ---------------- 채점 ---------------- */
+function grade(dayId, mode){
+  const day = dayById(dayId), s = state[dayId][mode];
+  day.words.forEach(w=>{
+    const inp = document.querySelector(`input[data-input][data-day="${dayId}"][data-mode="${mode}"][data-no="${w.no}"]`);
+    if(!inp) return;                       /* '오답만 다시' 로 화면에 없는 문항은 이전 결과 유지 */
+    const ok = mode==="k2e" ? checkEn(w,inp.value) : checkKo(w,inp.value);
+    s.result[w.no] = ok; paintRow(dayId, mode, w, ok);
+  });
+  s.graded = true; updateScoreboard(); markDayDone(dayId);
+}
+function paintRow(dayId, mode, w, ok){
+  const row = document.querySelector(`.row[data-day="${dayId}"][data-mode="${mode}"][data-no="${w.no}"]`);
+  if(!row) return;
+  row.classList.add("graded");
+  row.classList.toggle("correct", ok); row.classList.toggle("wrong", !ok);
+  row.querySelector(".mark").textContent = ok ? "✓" : "✗";
+  row.querySelector(".sol").innerHTML = mode==="k2e" ? `정답: <b>${w.en}</b>` : `정답: <b>${koHTML(w.ko)}</b>`;
+}
+function toggleRow(dayId, mode, no){
+  const s = state[dayId][mode]; if(!s.graded) return;
+  s.result[no] = !s.result[no];
+  const ok = s.result[no];
+  const row = document.querySelector(`.row[data-day="${dayId}"][data-mode="${mode}"][data-no="${no}"]`);
+  row.classList.toggle("correct", ok); row.classList.toggle("wrong", !ok);
+  row.querySelector(".mark").textContent = ok ? "✓" : "✗";
+  updateScoreboard();
+}
+function scoreOf(dayId, mode){
+  const s = state[dayId][mode]; if(!s.graded) return null;
+  return dayById(dayId).words.reduce((n,w)=> n + (s.result[w.no]?1:0), 0);
+}
+function updateScoreboard(){
+  const k = scoreOf(activeDay,"k2e"), e = scoreOf(activeDay,"e2k");
+  document.getElementById("sbDay").textContent = dayById(activeDay).label;
+  document.getElementById("sb-k2e").textContent = k===null? "–" : k;
+  document.getElementById("sb-e2k").textContent = e===null? "–" : e;
+  document.getElementById("sb-tot").textContent = (k===null&&e===null)? "–" : ((k||0)+(e||0));
+}
+function markDayDone(dayId){
+  const btn = document.querySelector(`#daySelect button[data-day="${dayId}"]`);
+  if(btn) btn.classList.toggle("done", state[dayId].k2e.graded || state[dayId].e2k.graded);
+}
+function reset(dayId, mode){
+  state[dayId][mode] = {graded:false, result:{}};
+  renderList(dayId, mode); updateScoreboard(); markDayDone(dayId);
+}
+function retryWrong(dayId, mode){
+  const s = state[dayId][mode];
+  if(!s.graded){ alert("먼저 채점해 주세요."); return; }
+  const wrongNos = dayById(dayId).words.filter(w=>!s.result[w.no]).map(w=>w.no);
+  if(!wrongNos.length){ alert("오답이 없어요! 🎉"); return; }
+  renderList(dayId, mode, wrongNos);
+}
+
+/* ---------------- 탭 / DAY 전환 ---------------- */
+function switchMode(dayId, mode){
+  state[dayId].mode = mode;
+  const wrap = document.querySelector(`.daywrap[data-day="${dayId}"]`);
+  wrap.querySelectorAll(".tab").forEach(t=> t.setAttribute("aria-selected", t.dataset.mode===mode));
+  wrap.querySelectorAll(".panel").forEach(p=> p.hidden = p.dataset.mode!==mode);
+}
+function switchDay(dayId){
+  activeDay = dayId;
+  buildDay(dayId);
+  document.querySelectorAll("#daySelect button").forEach(b=> b.setAttribute("aria-selected", +b.dataset.day===dayId));
+  document.querySelectorAll(".daywrap").forEach(w=> w.hidden = +w.dataset.day!==dayId);
+  document.getElementById("submitDayLabel").textContent = dayById(dayId).label;
+  updateScoreboard();
+}
+
+/* ---------------- 결과 payload ---------------- */
+function buildPayload(){
+  const dayId = activeDay, day = dayById(dayId);
+  const k = scoreOf(dayId,"k2e"), e = scoreOf(dayId,"e2k");
+  const firstKo = ko => (ko.replace(/\[[^\]]{1,4}\]/g," ").replace(/\(\([^)]*\)\)/g," ").replace(/\d+\s*\./g,",").replace(/\s+/g," ").split(/[,;]/).map(s=>s.trim()).filter(Boolean)[0]) || ko;
+  const wrong = (mode)=> day.words
+    .filter(w=> state[dayId][mode].graded && !state[dayId][mode].result[w.no])
+    .map(w=> mode==="k2e" ? w.en : `${w.en}(${firstKo(w.ko)})`);
+  const rawName = document.getElementById("student").value.trim();
+  const got = (k||0)+(e||0);
+  const tot = ((k===null?0:TOT(dayId))+(e===null?0:TOT(dayId))) || TOT(dayId);
+  return {
+    name: rawName || "이름없음",
+    hasName: !!rawName,
+    pct: Math.round(got/tot*100),
+    clazz: document.getElementById("clazz").value.trim(),
+    test: "중등 고난도 VOCA",
+    day: day.label,
+    date: new Date().toISOString(),
+    kor_to_eng: {score:k, total:TOT(dayId)},
+    eng_to_kor: {score:e, total:TOT(dayId)},
+    total: {score:(k||0)+(e||0), total:tot},
+    wrong_kor_to_eng: wrong("k2e"),
+    wrong_eng_to_kor: wrong("e2k"),
+  };
+}
+function payloadToText(p){
+  const L=(n,v)=>`${n}: ${v}`;
+  return [
+    L("이름", p.name + (p.clazz?` (${p.clazz})`:"")),
+    L("테스트", `${p.test} · ${p.day}`),
+    L("날짜", new Date(p.date).toLocaleString("ko-KR")),
+    L("한→영", `${p.kor_to_eng.score ?? "-"} / ${p.kor_to_eng.total}`),
+    L("영→한", `${p.eng_to_kor.score ?? "-"} / ${p.eng_to_kor.total}`),
+    L("합계", `${p.total.score} / ${p.total.total}`),
+    L("한→영 오답", p.wrong_kor_to_eng.join(", ") || "없음"),
+    L("영→한 오답", p.wrong_eng_to_kor.join(", ") || "없음"),
+  ].join("\n");
+}
+
+/* ---------------- 노션 전송 ---------------- */
+let lastSentKey = null;
+function setFlag(cls, msg){
+  const el = document.getElementById("nflag");
+  el.className = "nflag " + cls;
+  document.getElementById("nmsg").textContent = msg;
+  document.getElementById("resendBtn").hidden = (cls !== "err");
+}
+/* 선생님께 보낼 오답 리포트 텍스트 */
+function buildWrongText(p){
+  const dayId = activeDay, day = dayById(dayId);
+  const plain = ko => ko.replace(/<[^>]*>/g,"").replace(/\s+/g," ").trim();
+  const modes = [["k2e","한→영"],["e2k","영→한"]].filter(([m])=> state[dayId][m].graded);
+  const lines = [
+    `[점수: ${p.pct}점 (${p.total.score}/${p.total.total})]`,
+    `[범위: ${day.label} · ${modes.map(x=>x[1]).join(" + ")}]`,
+  ];
+  if(p.clazz) lines.push(`[반: ${p.clazz}]`);
+  modes.forEach(([m,label])=>{
+    lines.push(`· ${label}: ${scoreOf(dayId,m)}/${TOT(dayId)}`);
+  });
+  modes.forEach(([m,label])=>{
+    const s = state[dayId][m];
+    const wrongs = day.words.filter(w=> !s.result[w.no]);
+    lines.push(`[${label} 오답 ${wrongs.length}]`);
+    if(!wrongs.length){ lines.push("오답 없음 — 전부 정답"); return; }
+    wrongs.forEach((w,i)=>{
+      const inp = document.querySelector(`input[data-input][data-day="${dayId}"][data-mode="${m}"][data-no="${w.no}"]`);
+      const mine = (inp && inp.value.trim()) ? inp.value.trim() : "(미작성)";
+      const q = m==="k2e" ? plain(w.ko) : w.en;
+      const a = m==="k2e" ? w.en : plain(w.ko);
+      lines.push(`${i+1}. ${w.en} | 문제: ${q} | 내답: ${mine} | 정답: ${a}`);
+    });
+  });
+  return lines.join("\n");
+}
+function submitNotion(p, force){
+  if(!p.hasName){ setFlag("err","이름을 입력한 뒤 다시 열면 선생님께 전송됩니다"); return; }
+  const key = `${p.day}|${p.name}|${p.kor_to_eng.score ?? "-"}|${p.eng_to_kor.score ?? "-"}`;
+  if(!force && key === lastSentKey){ setFlag("ok","결과가 선생님께 전송되었습니다"); return; }
+  setFlag("wait","결과 전송 중...");
+  fetch(NOTION_URL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({
+      studentName: p.name,
+      school: "",
+      grade: "",
+      workbook: WB_NAME,
+      category: "어휘",
+      submitDate: new Date().toISOString().split("T")[0],
+      wrongAnswers: buildWrongText(p)
+    })
+  }).then(res=>{
+    if(res.ok){ lastSentKey = key; setFlag("ok","결과가 선생님께 전송되었습니다"); }
+    else setFlag("err","전송 실패 (선생님께 문의하세요)");
+  }).catch(()=> setFlag("err","전송 실패 — 인터넷 확인 후 다시 전송을 눌러 주세요"));
+}
+
+/* ---------------- 모달 ---------------- */
+let lastPayload = null;
+function openResult(){
+  const s = state[activeDay];
+  if(!s.k2e.graded && !s.e2k.graded){ alert(`먼저 ${dayById(activeDay).label} 테스트를 채점해 주세요.`); return; }
+  const p = buildPayload(); lastPayload = p;
+  document.getElementById("mTitle").textContent = `${p.day} 결과`;
+  document.getElementById("mWho").textContent =
+    `${p.name}${p.clazz? " · "+p.clazz : ""} · ${new Date(p.date).toLocaleString("ko-KR")}`;
+  document.getElementById("r-k2e").textContent = `${p.kor_to_eng.score ?? "–"}/${p.kor_to_eng.total}`;
+  document.getElementById("r-e2k").textContent = `${p.eng_to_kor.score ?? "–"}/${p.eng_to_kor.total}`;
+  document.getElementById("r-tot").textContent = `${p.total.score}/${p.total.total}`;
+  const wrap = document.getElementById("wrongWrap");
+  const chips = arr=> arr.length? arr.map(x=>`<span class="chip">${x}</span>`).join("") : "<span style='color:var(--muted)'>없음 🎉</span>";
+  wrap.innerHTML =
+    `<h4>한→영 오답 (${p.wrong_kor_to_eng.length})</h4>${chips(p.wrong_kor_to_eng)}
+     <h4>영→한 오답 (${p.wrong_eng_to_kor.length})</h4>${chips(p.wrong_eng_to_kor)}`;
+  setStatus("");
+  submitNotion(p);
+  document.getElementById("backdrop").classList.add("show");
+}
+function closeResult(){ document.getElementById("backdrop").classList.remove("show"); }
+function setStatus(msg, kind){
+  const el = document.getElementById("status");
+  el.className = "status" + (kind? " "+kind : ""); el.textContent = msg;
+}
+
+/* ---------------- 이벤트 ---------------- */
+function wire(){
+  document.getElementById("daySelect").addEventListener("click",e=>{
+    const b = e.target.closest("button[data-day]"); if(b) switchDay(+b.dataset.day);
+  });
+  document.getElementById("days").addEventListener("click",e=>{
+    const tab = e.target.closest(".tab");
+    if(tab){ switchMode(+tab.dataset.day, tab.dataset.mode); return; }
+    const g = e.target.closest(".btn.grade");
+    if(g){ grade(+g.dataset.day, g.dataset.mode); return; }
+    const rt = e.target.closest(".btn.retry");
+    if(rt){ retryWrong(+rt.dataset.day, rt.dataset.mode); return; }
+    const r = e.target.closest(".btn.reset");
+    if(r){ if(confirm("이 테스트의 답을 모두 지울까요?")) reset(+r.dataset.day, r.dataset.mode); return; }
+    const tg = e.target.closest("[data-toggle]");
+    if(tg){ toggleRow(+tg.dataset.day, tg.dataset.mode, +tg.dataset.no); }
+  });
+  document.getElementById("submitBtn").addEventListener("click", openResult);
+  document.getElementById("closeBtn").addEventListener("click", closeResult);
+  document.getElementById("backdrop").addEventListener("click",e=>{ if(e.target.id==="backdrop") closeResult(); });
+  document.getElementById("resendBtn").addEventListener("click",()=>{
+    if(lastPayload) submitNotion(lastPayload, true);
+  });
+  document.getElementById("copyBtn").addEventListener("click",()=>{
+    if(!lastPayload) return;
+    navigator.clipboard.writeText(payloadToText(lastPayload))
+      .then(()=>setStatus("결과 텍스트를 복사했어요. 카톡·노션에 붙여넣으세요.","good"))
+      .catch(()=>setStatus("복사 실패 · 직접 선택해 복사해 주세요.","err"));
+  });
+  document.getElementById("downloadBtn").addEventListener("click",()=>{
+    if(!lastPayload) return;
+    const blob = new Blob([JSON.stringify(lastPayload,null,2)],{type:"application/json"});
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `${lastPayload.name}_${lastPayload.day}_중등고난도VOCA.json`; a.click(); URL.revokeObjectURL(a.href);
+    setStatus("JSON 파일을 저장했어요.","good");
+  });
+}
+
+/* init */
+buildDaySelect(); switchDay(1); wire(); updateScoreboard();
+</script>
+</body>
+</html>
