@@ -2254,6 +2254,21 @@
       ],
       "path": "workbooks/1798445834769_고등 어법 확인 15제 11회_화면풀이용.html",
       "date": "2026. 12. 28."
+    },
+    {
+      "title": "고등 어법 확인 15제 11회 오답클리닉",
+      "category": "클리닉",
+      "schools": [],
+      "grades": [],
+      "targetStudents": [
+        {
+          "name": "장리아",
+          "school": "명호중학교",
+          "grade": "중3"
+        }
+      ],
+      "path": "workbooks/1798447058443_중3_장리아_고등어법확인15제11회_오답클리닉_화면풀이용.html",
+      "date": "2026. 12. 28."
     }
   ],
   "submitCounts": {
